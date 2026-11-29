@@ -30,18 +30,26 @@ function M.request(args, callback, stdin)
 end
 
 function M.context(callback)
-  if not vim.env.REX_SESSION or not vim.env.REX_BLOCK then
+  if not vim.env.REX_BLOCK then
     return callback("This editor is not running in a Rex pane")
   end
-  local session, origin = vim.env.REX_SESSION, vim.env.REX_BLOCK
-  M.request({ "block", "ls", "-s", session, "--json" }, function(err, data)
-    if err then return callback(err) end
-    for _, block in ipairs(data.blocks or {}) do
-      if block.block_id == origin and block.window_id then
-        return callback(nil, { session = session, block = origin, window = block.window_id }, data.blocks)
-      end
+  local origin = vim.env.REX_BLOCK
+  -- Rex sets only REX_BLOCK; whoami resolves the session containing it.
+  M.request({ "whoami", "--json" }, function(who_err, who)
+    if who_err then return callback(who_err) end
+    local session = who.session_id
+    if type(session) ~= "string" or who.block_id ~= origin then
+      return callback("The editor's Rex pane no longer exists")
     end
-    callback("The editor's Rex pane is no longer in this session")
+    M.request({ "block", "ls", "-s", session, "--json" }, function(err, data)
+      if err then return callback(err) end
+      for _, block in ipairs(data.blocks or {}) do
+        if block.block_id == origin and block.window_id then
+          return callback(nil, { session = session, block = origin, window = block.window_id }, data.blocks)
+        end
+      end
+      callback("The editor's Rex pane is no longer in this session")
+    end)
   end)
 end
 

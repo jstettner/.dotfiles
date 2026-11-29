@@ -5,7 +5,7 @@ Usage: rex-diffview [REV|RANGE] [-- PATH...]
        rex-diffview --history [PATH...]
 
 Open a native Neovim Diffview in one floating Rex pane in the caller's tab.
-Run from the repository/worktree to review. Requires REX_SESSION and REX_BLOCK.
+Run from the repository/worktree to review. Requires REX_BLOCK.
 
 No revision: uncommitted changes, with staged and unstaged entries separate.
 HEAD: all uncommitted changes compared with HEAD.

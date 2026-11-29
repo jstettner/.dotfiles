@@ -14,12 +14,12 @@ end
 
 local function blocks(callback)
   client.context(function(err, context, panes)
-    callback(err, panes, context and context.window)
+    callback(err, panes, context and context.window, context and context.session)
   end)
 end
 
 function M.targets(callback)
-  blocks(function(err, panes, window)
+  blocks(function(err, panes, window, session)
     if err then return callback(err) end
     local candidates = vim.tbl_filter(function(pane)
       return pane.window_id == window
@@ -37,12 +37,12 @@ function M.targets(callback)
       end
     end
     for _, pane in ipairs(candidates) do
-      request({ "block", "call", "-s", vim.env.REX_SESSION, "-b", pane.block_id, "process" }, function(process_err, info)
+      request({ "block", "call", "-s", session, "-b", pane.block_id, "process" }, function(process_err, info)
         local process = not process_err and pi_process(info)
         if not process then return finished() end
         local target = {
           block = pane.block_id,
-          session = vim.env.REX_SESSION,
+          session = session,
           window = window,
           pid = process.pid,
           cwd = process.cwd or "",
@@ -62,9 +62,9 @@ function M.targets(callback)
 end
 
 local function validate(target, callback)
-  if target.session ~= vim.env.REX_SESSION then return callback("The Rex session changed; choose a target again") end
-  blocks(function(err, panes, window)
+  blocks(function(err, panes, window, session)
     if err then return callback(err) end
+    if target.session ~= session then return callback("The Rex session changed; choose a target again") end
     local present = vim.tbl_contains(panes, function(pane)
       return pane.block_id == target.block and pane.window_id == window and window == target.window
     end, { predicate = true })

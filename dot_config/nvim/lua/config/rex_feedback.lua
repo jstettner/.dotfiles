@@ -133,7 +133,7 @@ end
 
 function M.annotate(range)
   if draft and valid(draft) then return M.resume() end
-  if not vim.env.REX_SESSION or not vim.env.REX_BLOCK then
+  if not vim.env.REX_BLOCK then
     return notify("This editor is not running in a Rex pane", vim.log.levels.ERROR)
   end
   local source, err = capture(range)
