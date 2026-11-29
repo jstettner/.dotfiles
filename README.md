@@ -63,7 +63,7 @@ Failures and picker cancellation retain the draft in this Neovim process:
 and do not survive exiting Neovim. If a paste succeeded but Enter failed, inspect
 Pi's input manually; the bridge refuses to paste the same draft again.
 
-The `rex` CLI and the pane's inherited `REX_SESSION` / `REX_BLOCK` are required.
+The `rex` CLI and the pane's inherited `REX_BLOCK` are required.
 The bridge rechecks the chosen process and tab before pasting and before Enter.
 It does not start agents, change focus to them or retry delivery automatically.
 `:RexFeedback` also supports explicit line ranges.

@@ -33,7 +33,9 @@ class RexDiffviewCliTests(unittest.TestCase):
             f"#!{sys.executable}\n"
             "import json, os, sys\n"
             "args = sys.argv[4:]\n"
-            "if args[:2] == ['block', 'ls']:\n"
+            "if args[:2] == ['whoami', '--json']:\n"
+            "    print(json.dumps({'session_id': 'session', 'block_id': os.environ['REX_BLOCK']}))\n"
+            "elif args[:2] == ['block', 'ls']:\n"
             "    print(json.dumps({'blocks': [{'block_id': 'caller', 'window_id': 'caller-tab'}]}))\n"
             "elif args == ['api', 'call', 'session.new_layer', '-']:\n"
             "    payload = json.load(sys.stdin)\n"
@@ -53,7 +55,6 @@ class RexDiffviewCliTests(unittest.TestCase):
             os.environ,
             XDG_CONFIG_HOME=str(self.root / "config"),
             REX_BIN_DIR=str(bin_dir),
-            REX_SESSION="session",
             REX_BLOCK="caller",
             MOCK_REX_LOG=str(self.log),
         )
@@ -78,7 +79,7 @@ class RexDiffviewCliTests(unittest.TestCase):
 
     def test_help_does_not_require_rex_or_load_user_config(self):
         env = dict(self.env)
-        env.pop("REX_SESSION", None)
+        env.pop("REX_BLOCK", None)
         result = self.run_cli("--help", env=env)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("Usage: rex-diffview", result.stdout)

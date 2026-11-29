@@ -1,7 +1,7 @@
 local original_system, original_notify = vim.system, vim.notify
 local neorex = require("config.neorex")
 local active = neorex.active
-local environment = { vim.env.REX_SESSION, vim.env.REX_BLOCK, vim.env.REX_BIN_DIR }
+local environment = { vim.env.REX_BLOCK, vim.env.REX_BIN_DIR }
 local bridge = require("config.rex_diffview")
 local state
 local directory = vim.fn.tempname()
@@ -20,7 +20,9 @@ vim.system = function(command, opts, callback)
   local args = vim.list_slice(command, 5)
   state.calls[#state.calls + 1] = args
   local output, code, stderr = {}, 0, ""
-  if args[1] == "block" and args[2] == "ls" then
+  if args[1] == "whoami" then
+    output = { session_id = "session", block_id = vim.env.REX_BLOCK }
+  elseif args[1] == "block" and args[2] == "ls" then
     output = { blocks = state.detached and {} or { { block_id = "editor", window_id = "editor-tab" } } }
   elseif args[1] == "api" and args[3] == "session.new_layer" then
     state.layer = vim.json.decode(opts.stdin)
@@ -39,7 +41,7 @@ vim.notify = function(message) state.messages[#state.messages + 1] = message end
 local function reset()
   state = { calls = {}, messages = {} }
   neorex.active = true
-  vim.env.REX_SESSION, vim.env.REX_BLOCK, vim.env.REX_BIN_DIR = "session", "editor", nil
+  vim.env.REX_BLOCK, vim.env.REX_BIN_DIR = "editor", nil
   vim.bo.modified = false
 end
 
@@ -111,7 +113,7 @@ local ok, err = xpcall(function()
   eq(state.layer, nil)
 
   reset()
-  vim.env.REX_SESSION = nil
+  vim.env.REX_BLOCK = nil
   failure = launch()
   assert(failure:find("not running", 1, true))
   eq(#state.calls, 0)
@@ -230,7 +232,7 @@ end, debug.traceback)
 
 vim.system, vim.notify = original_system, original_notify
 neorex.active = active
-vim.env.REX_SESSION, vim.env.REX_BLOCK, vim.env.REX_BIN_DIR = unpack(environment)
+vim.env.REX_BLOCK, vim.env.REX_BIN_DIR = unpack(environment)
 vim.fn.delete(directory, "rf")
 if not ok then
   vim.api.nvim_err_writeln(err)

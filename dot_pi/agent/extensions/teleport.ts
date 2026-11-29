@@ -27,10 +27,24 @@ const readConfig = (): Config => {
 
 const rexBin = () => (process.env.REX_BIN_DIR ? join(process.env.REX_BIN_DIR, "rex") : "rex");
 
-// Runs an action on the Mac's Rex, whose result `rex do --json` prints. This pane's REX_SESSION and REX_BLOCK, which
-// name things on this machine's server, mustn't reach it.
+// The session containing this pane, which Rex resolves from REX_BLOCK on this machine's server.
+const currentSession = () =>
+  new Promise<string | undefined>((resolve) =>
+    execFile(rexBin(), ["--autostart=false", "--timeout", "5s", "whoami", "--json"], (err, stdout) => {
+      if (err) return resolve(undefined);
+      try {
+        const who = JSON.parse(stdout);
+        resolve(who.block_id === process.env.REX_BLOCK && typeof who.session_id === "string" ? who.session_id : undefined);
+      } catch {
+        resolve(undefined);
+      }
+    })
+  );
+
+// Runs an action on the Mac's Rex, whose result `rex do --json` prints. This pane's REX_BLOCK, which names a block on
+// this machine's server, mustn't reach it.
 const runAction = (hub: string | undefined, action: string, pairs: Array<string>) => {
-  const { REX_SESSION: _s, REX_BLOCK: _b, ...env } = process.env;
+  const { REX_BLOCK: _b, ...env } = process.env;
   const argv = [...(hub ? ["-S", hub] : []), "--timeout", "15m", "do", action, ...pairs, "--json"];
   return new Promise<{ result?: unknown; error?: string }>((resolve) =>
     execFile(rexBin(), argv, { env }, (err, stdout, stderr) =>
@@ -72,8 +86,8 @@ export default function (pi: ExtensionAPI) {
   pi.registerCommand("teleport", {
     description: "Move this Rex session, its worktree and its pi sessions to another machine: /teleport [host]",
     handler: async (args, ctx) => {
-      const session = process.env.REX_SESSION;
       const block = process.env.REX_BLOCK;
+      const session = block && (await currentSession());
       if (!session || !block) {
         ctx.ui.notify("/teleport needs pi to run in a Rex pane", "error");
         return;

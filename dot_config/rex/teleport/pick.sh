@@ -59,8 +59,8 @@ done
 printf '\033[H\033[2J\n  Teleporting %s to %s…\n' "$title" "${names[$selected]}"
 args=(session="$session" block="$block" to="${tos[$selected]}" follow=true)
 [ -z "$from" ] || args+=(from="$from")
-# This pane's REX_SESSION and REX_BLOCK name things on this machine's server, which may not be the Mac's.
-if ! out="$(env -u REX_SESSION -u REX_BLOCK "$rex" ${hub:+-S "$hub"} --timeout 15m do teleport "${args[@]}" 2>&1)"; then
+# This pane's REX_BLOCK names a block on this machine's server, which may not be the Mac's.
+if ! out="$(env -u REX_BLOCK "$rex" ${hub:+-S "$hub"} --timeout 15m do teleport "${args[@]}" 2>&1)"; then
   printf '\n  \033[31m%s\033[0m\n\n  \033[2mpress any key to close\033[0m' "${out#Error: }"
   IFS= read -rsn1 _
   exit 1

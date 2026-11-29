@@ -1,5 +1,5 @@
 local original_system, original_select, original_notify = vim.system, vim.ui.select, vim.notify
-local environment = { vim.env.REX_SESSION, vim.env.REX_BLOCK, vim.env.REX_BIN_DIR }
+local environment = { vim.env.REX_BLOCK, vim.env.REX_BIN_DIR }
 local state, source, serial = {}, nil, 0
 vim.o.columns, vim.o.lines = 100, 30
 local feedback = require("config.rex_feedback")
@@ -30,7 +30,10 @@ vim.system = function(command, opts, callback)
   state.calls[#state.calls + 1] = { args = args, stdin = opts.stdin }
   local output, code, stderr = {}, 0, ""
   local block = flag(args, "-b")
-  if args[1] == "block" and args[2] == "ls" then
+  if args[1] == "whoami" then
+    output = { session_id = "session", block_id = vim.env.REX_BLOCK }
+  elseif args[1] == "block" and args[2] == "ls" then
+    eq(flag(args, "-s"), "session")
     state.lists = (state.lists or 0) + 1
     output = { blocks = {
       { block_id = "editor", window_id = state.move_editor and state.lists > 1 and "other" or "tab" },
@@ -96,7 +99,7 @@ local function reset()
     end
   end
   state = { calls = {}, targets = { "pi-a" }, processes = {}, pastes = {}, enters = {}, messages = {} }
-  vim.env.REX_SESSION, vim.env.REX_BLOCK, vim.env.REX_BIN_DIR = "session", "editor", nil
+  vim.env.REX_BLOCK, vim.env.REX_BIN_DIR = "editor", nil
   serial = serial + 1
   vim.cmd("enew!")
   source = vim.api.nvim_get_current_buf()
@@ -356,7 +359,7 @@ local tests = {
     has(state.messages[1].message, "ordinary file buffer")
   end },
   { "outside Rex fails without opening a composer", function()
-    vim.env.REX_SESSION = nil
+    vim.env.REX_BLOCK = nil
     feedback.annotate()
     eq(vim.api.nvim_get_current_buf(), source)
     eq(#state.calls, 0)
@@ -383,7 +386,7 @@ local ok, err = xpcall(function()
 end, debug.traceback)
 
 vim.system, vim.ui.select, vim.notify = original_system, original_select, original_notify
-vim.env.REX_SESSION, vim.env.REX_BLOCK, vim.env.REX_BIN_DIR = unpack(environment)
+vim.env.REX_BLOCK, vim.env.REX_BIN_DIR = unpack(environment)
 if not ok then
   vim.api.nvim_err_writeln(err)
   vim.cmd.cquit(1)
