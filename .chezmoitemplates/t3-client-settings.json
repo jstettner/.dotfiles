@@ -1,0 +1,30 @@
+{
+  "panelAnimationDurationMs": 100,
+  "confirmQuit": "double-click",
+  "diffFilesCollapsed": false,
+  "diffLayout": "split",
+  "proactivePanelsEnabled": true,
+  "threadDetailsItems": {
+    "openIn": false,
+    "scripts": false,
+    "context": true,
+    "machineLoad": true
+  },
+  "threadDetailsOrder": [
+    "workspace",
+    "openIn",
+    "scripts",
+    "branch",
+    "git",
+    "repositories",
+    "servers",
+    "automations",
+    "relationships",
+    "tasks",
+    "usage",
+    "context",
+    "environment",
+    "machineLoad"
+  ],
+  "telemetryTier": "off"
+}

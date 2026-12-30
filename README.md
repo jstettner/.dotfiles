@@ -7,7 +7,7 @@ sh -c "$(curl -fsLS get.chezmoi.io)" -- -b ~/.local/bin init --apply --source ~/
 ## Capturing changes
 
 `bash scripts/capture.sh` captures configuration changed on this machine. It re-adds
-every tracked file (as `chezmoi re-add` would, except templates) and also snapshots
+managed files except templates and T3 userdata. It also snapshots
 what re-add skips: the `modify_` files' managed values, new files in our own config
 folders, and the Herdr plugin list. Review the Git diff before committing.
 
@@ -15,6 +15,28 @@ It is not a `re-add.post` hook: chezmoi runs post hooks while it still holds its
 persistent-state lock, so the script's own `chezmoi` calls would time out whenever
 re-add changed something. On a machine whose chezmoi config still has that hook,
 run `chezmoi init` once to remove it.
+
+### Before publishing
+
+Capture ends with `python3 scripts/audit_privacy.py`. It scans the source tree
+with chezmoi's secret detector and checks for absolute home paths, private hosts,
+email addresses and T3 device data. List additional private names or domains
+one per line in `~/.config/chezmoi/private-terms` on each machine. This file
+stays local. A failed scan leaves the changes on disk for review.
+
+Run `python3 scripts/audit_privacy.py --staged` to check the exact Git index
+before committing. Review `git diff --cached` and check your Git author email
+separately. These checks do not cover Git metadata or earlier commits.
+
+## T3 Code
+
+`bash scripts/capture.sh` saves only the preferences listed in
+`scripts/t3_settings.py` to the two `.chezmoitemplates/t3-*.json` snapshots.
+The modifiers merge them into `~/.t3/userdata/` while preserving local settings.
+Provider configuration, voice devices, dictation words and app state stay local.
+Edit the shared theme in `dot_t3/private_userdata/themes/sky-chat-links.json`.
+Quit T3 before applying changes with `chezmoi apply ~/.t3`.
+Avoid running `chezmoi add` on T3 files because it can replace the modifiers.
 
 ## Zsh
 
@@ -161,6 +183,12 @@ The managed config is `dotfiles.lua`. `init.lua` is a modify script that only
 loads it and keeps the block `leaf rex install` adds there (leaf rewrites that
 block itself, for example on `leaf ui toggle`).
 
+Keep teleport destinations and project setup in the local file
+`~/.config/rex/teleport-local.lua`. Before applying on a machine with an older
+setup, move the table passed to `require("teleport").setup` into that file
+as `return { hosts = { ... }, repos = { ... } }`. See `teleport.lua` for the
+supported fields. Without this file Rex loads with no configured destinations.
+
 ### Reviews in leaf
 
 leaf reviews diffs and plans in the terminal and sends one
@@ -198,14 +226,13 @@ Apply changes with `chezmoi apply ~/.config/rex`, then `rex config reload`.
 
 Hex keeps its settings in `~/Library/Application Support/hex/settings.json`
 (older versions used `voice-control` instead of `hex`).
-`modify_settings.json` manages only its `dictation_processing` key: the word
-replacements, modes, transformations and post-processing prompt, snapshotted in
-`.chezmoitemplates/hex-dictation-processing.json`. The microphone, hotkeys and other
-machine-local settings are preserved. History, the local API's credentials and the
-downloaded models are never tracked. On a new machine, launch Hex once so it writes
-its settings, then run `chezmoi apply`.
+`modify_settings.json` manages only the shared default-mode replacements in
+`.chezmoitemplates/hex-dictation-processing.json`. Capture updates the output
+of existing phrases. Edit the snapshot directly to opt in a new phrase.
+Other words, prompts, modes, devices and credentials stay local.
+On a new machine, launch Hex once so it writes its settings, then run
+`chezmoi apply`.
 
-After editing replacements in Hex, run `bash scripts/capture.sh` and review the Git diff.
 Quit Hex before `chezmoi apply`, or it may overwrite the applied settings with the
 ones it holds in memory.
 

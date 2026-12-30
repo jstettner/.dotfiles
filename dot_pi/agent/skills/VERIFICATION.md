@@ -21,7 +21,7 @@ Discovery: the installed Pi `loadSkills` implementation loads all 22 skills with
 
 ## Existing project collision
 
-When project skills from `ambral-auto/.agents/skills/` are included, Pi reports an existing `show-me` name collision. The selected copy is `~/.pi/agent/skills/show-me/SKILL.md`; the project-local copy remains unchanged. All 22 installed skills remain selected. This warning is intentionally reported rather than hidden or resolved by modifying project files.
+When project skills from a project’s `.agents/skills/` are included, Pi reports an existing `show-me` name collision. The selected copy is `~/.pi/agent/skills/show-me/SKILL.md`; the project-local copy remains unchanged. All 22 installed skills remain selected. This warning is intentionally reported rather than hidden or resolved by modifying project files.
 
 ## Main-agent workflow smoke test
 

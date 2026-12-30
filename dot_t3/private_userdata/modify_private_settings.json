@@ -1,0 +1,2 @@
+#!/bin/sh
+exec python3 "$CHEZMOI_SOURCE_DIR/scripts/t3_settings.py" modify settings.json

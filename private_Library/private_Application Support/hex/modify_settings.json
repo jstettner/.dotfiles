@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Manage only Hex's dictation processing (replacements, modes), preserving machine-local settings."""
+"""Update shared Hex phrases in place and retain all other dictation settings."""
 import json
 import os
 from pathlib import Path
@@ -14,7 +14,14 @@ def modify(current, dictation_processing):
     if not current.strip():
         return current
     settings = json.loads(current)
-    settings["dictation_processing"] = dictation_processing
+    default = settings.setdefault("dictation_processing", {}).setdefault("default_mode", {})
+    replacements = default.setdefault("replacements", [])
+    outputs = {r["matched_phrase"]: r["output"] for r in dictation_processing["default_mode"]["replacements"]}
+    for rule in replacements:
+        phrase = rule["matched_phrase"]
+        if phrase in outputs:
+            rule["output"] = outputs.pop(phrase)
+    replacements.extend({"matched_phrase": k, "output": v} for k, v in outputs.items())
     # Match how Hex writes the file, so an unchanged file stays byte-identical.
     return json.dumps(settings, indent=2, ensure_ascii=False)
 

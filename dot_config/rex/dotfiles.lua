@@ -55,13 +55,11 @@ rex.bind("cmd+o", "leaf_float_review")
 rex.bind("cmd+shift+o", "leaf_float_branch")
 
 -- Hand a session, its worktree and its pi sessions to a host and back. See teleport.lua.
-require("teleport").setup({
-  hosts = {
-    ["ambral-server"] = { ssh = "ambral-server" },
-    -- No ssh there: files go through a Rex port forward.
-    ["stet-studio"] = { transport = "rex" },
-  },
-  repos = {
-    ["src/ambral/cerberus"] = { carry = { ".env", ".local" }, setup = "bun install" },
-  },
-})
+local local_config = os.getenv("HOME") .. "/.config/rex/teleport-local.lua"
+local file = io.open(local_config, "r")
+local options = {}
+if file then
+  file:close()
+  options = dofile(local_config)
+end
+require("teleport").setup(options)

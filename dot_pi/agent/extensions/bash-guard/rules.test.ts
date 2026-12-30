@@ -27,7 +27,7 @@ test("blocks searches of the whole disk, the home directory or a top-level direc
 test("allows searches of a project or a shallow listing", () => {
 	const allowed = [
 		"find . -path '*node_modules/@effect/sql'",
-		`find ${home}/src/ambral -name '*.ts'`,
+		`find ${home}/src/project -name '*.ts'`,
 		"find / -maxdepth 1 -type d",
 		"rg SqlClient packages/",
 		"grep -n foo /etc/hosts",

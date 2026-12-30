@@ -22,7 +22,7 @@ PROCESSING = {
 
 
 class HexSettingsTests(unittest.TestCase):
-    def test_replaces_only_dictation_processing_and_keeps_key_order(self):
+    def test_preserves_local_modes_and_keeps_key_order(self):
         current = json.dumps(
             {"microphone": "Wireless Mic Rx", "dictation_processing": {"modes": ["old"]}, "ui_language": None},
             indent=2,
@@ -30,7 +30,9 @@ class HexSettingsTests(unittest.TestCase):
         result = modify(current, PROCESSING)
         self.assertEqual(list(json.loads(result)), ["microphone", "dictation_processing", "ui_language"])
         self.assertEqual(json.loads(result)["microphone"], "Wireless Mic Rx")
-        self.assertEqual(json.loads(result)["dictation_processing"], PROCESSING)
+        processing = json.loads(result)["dictation_processing"]
+        self.assertEqual(processing["modes"], ["old"])
+        self.assertEqual(processing["default_mode"]["replacements"], PROCESSING["default_mode"]["replacements"])
         self.assertEqual(modify(result, PROCESSING), result)
 
     def test_unchanged_settings_stay_byte_identical(self):
@@ -44,7 +46,12 @@ class HexSettingsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             current_path = Path(directory) / "settings.json"
             snapshot_path = Path(directory) / "snapshot.json"
-            current = json.dumps({"microphone": "Built-in", "dictation_processing": PROCESSING}, indent=2)
+            snapshot_path.write_text(json.dumps(PROCESSING))
+            local = json.loads(json.dumps(PROCESSING))
+            local["default_mode"]["replacements"].insert(0, {"matched_phrase": "private", "output": "company"})
+            local["default_mode"]["post_processing"] = {"prompt": "private prompt"}
+            local["modes"] = [{"name": "private mode"}]
+            current = json.dumps({"microphone": "Built-in", "dictation_processing": local}, indent=2)
             current_path.write_text(current)
             capture_module.capture(current_path, snapshot_path)
             self.assertEqual(json.loads(snapshot_path.read_text()), PROCESSING)

@@ -118,7 +118,7 @@ function expandSkill(command: string): string {
 
 - For a visual UI, layout, state comparison, or concept too dense for Mermaid, make one focused HTML artifact without asking first. Match the product's colors, type, spacing, and components; use real labels and data; support desktop and mobile; then save it in the resolved task directory (or, with none, a new directory from `mktemp -d`) and link to it with an absolute `file://` URL, percent-encoding spaces and other reserved characters:
 
-[Visual explanation](file:///Users/me/project/.local/tasks/example/show-me-description.html)
+[Visual explanation](file:///path/to/project/.local/tasks/example/show-me-description.html)
 
 Never link an HTML artifact by a relative path. The user previews it by Cmd-Shift-clicking the link in Rex. Neovim (through neorex) hands Rex the link's destination unchanged, and Rex can't resolve a path relative to the Markdown file.
 

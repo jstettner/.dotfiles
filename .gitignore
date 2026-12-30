@@ -3,6 +3,17 @@
 *.sock
 .env
 .env.*
+__pycache__/
+*.pyc
+private-terms
+teleport-local.lua
+# Track only the reviewed T3 modifiers and theme, even after an accidental add.
+/*dot_t3/**
+!/dot_t3/private_userdata/
+!/dot_t3/private_userdata/modify_private_settings.json
+!/dot_t3/private_userdata/modify_private_client-settings.json
+!/dot_t3/private_userdata/themes/
+!/dot_t3/private_userdata/themes/sky-chat-links.json
 auth.json
 trust.json
 models-store.json

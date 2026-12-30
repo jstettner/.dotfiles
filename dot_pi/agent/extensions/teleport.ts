@@ -6,7 +6,7 @@
 // action on the session this pi is in, asking where to send it unless told.
 //
 // On a machine other than the Mac, ~/.pi/agent/teleport/config.json says how to reach the Mac's Rex:
-//   { "hub": "https://stetbook-rex.tailc00e92.ts.net", "self": "ambral-server" }
+//   { "hub": "https://rex.example.com", "self": "build-host" }
 // where self is this machine's host label on the Mac.
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { execFile } from "node:child_process";

@@ -1,0 +1,20 @@
+{
+  "storageCleanup": {
+    "worktreeAfterDays": 8
+  },
+  "worktreesDirectory": "~/wt",
+  "agentFeedback": {
+    "mode": "off"
+  },
+  "telemetryTier": "off",
+  "defaultAutoPull": true,
+  "idleCompaction": "onReturn",
+  "sidebarAutoSettleOnMerge": false,
+  "defaultTheme": "sky-chat-links",
+  "branchNamingMode": "semantic",
+  "branchNamePrefix": "",
+  "sourceControlWritingStyle": {
+    "mode": "conventional_commits"
+  },
+  "pullRequestMergeMethod": "rebase"
+}

@@ -7,11 +7,13 @@ set -euo pipefail
 
 source_dir="$(chezmoi source-path)"
 
-# Re-add every tracked file. Templates are skipped: chezmoi add would replace
-# them with plain copies of the target.
+# Never re-add T3 userdata. The theme is maintained in the source tree and the
+# settings go through a field allowlist below. Skip other templates and modifiers.
 chezmoi managed --include files --path-style all --format json | python3 -c '
 import json, os, sys
 for entry in json.load(sys.stdin).values():
+    if entry["sourceRelative"].startswith("dot_t3/"):
+        continue
     name = os.path.basename(entry["sourceRelative"])
     if not (name.startswith(("create_", "modify_")) or name.endswith(".tmpl")):
         sys.stdout.write(entry["absolute"] + "\0")
@@ -30,8 +32,9 @@ chezmoi add --dry-run --secrets error "$HOME/.pi/agent/settings.json"
 python3 "$source_dir/scripts/capture-pi-settings.py" \
   "$HOME/.pi/agent/settings.json" "$source_dir/.chezmoitemplates/pi-settings.json"
 
-# Hex's settings.json deploys through modify_settings.json, which manages only its
-# dictation processing (replacements, modes); snapshot just that.
+python3 "$source_dir/scripts/t3_settings.py" capture
+
+# Hex shares only the output values of reviewed phrases.
 hex_settings="$HOME/Library/Application Support/hex/settings.json"
 if [[ -f "$hex_settings" ]]; then
   chezmoi add --dry-run --secrets error "$hex_settings"
@@ -72,5 +75,6 @@ with open(os.path.join(source_dir, ".chezmoidata", "herdr.json"), "w") as out:
     out.write("\n")
 PY
 
+python3 "$source_dir/scripts/audit_privacy.py"
 printf '\nCaptured configuration. Review git diff before committing/pushing.\n'
 printf 'File deletions must be recorded explicitly with chezmoi forget.\n'
