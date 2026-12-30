@@ -9,5 +9,5 @@
       "terminalCursor": "#26384e"
     }
   },
-  "css": ".dark .messages-timeline-scroll a[href] { color: #38bdf8 !important; }\n.dark .messages-timeline-scroll a[href]:hover { color: #7dd3fc !important; }\n:root:not(.dark) .messages-timeline-scroll a[href] { color: #0284c7 !important; }\n:root:not(.dark) .messages-timeline-scroll a[href]:hover { color: #0369a1 !important; }"
+  "css": ".dark .messages-timeline-scroll a[href] { color: #52a2ff !important; color: color(display-p3 0.4 0.627451 0.992157) !important; }\n.dark .messages-timeline-scroll a[href]:hover { color: #7dd3fc !important; }\n:root:not(.dark) .messages-timeline-scroll a[href] { color: #52a2ff !important; color: color(display-p3 0.4 0.627451 0.992157) !important; }\n:root:not(.dark) .messages-timeline-scroll a[href]:hover { color: #0369a1 !important; }"
 }
