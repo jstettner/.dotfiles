@@ -13,6 +13,7 @@ teleport-local.lua
 !/dot_t3/private_userdata/modify_private_settings.json
 !/dot_t3/private_userdata/modify_private_client-settings.json
 !/dot_t3/private_userdata/themes/
+!/dot_t3/private_userdata/themes/orbit.json
 !/dot_t3/private_userdata/themes/sky-chat-links.json
 auth.json
 trust.json

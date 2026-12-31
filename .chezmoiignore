@@ -11,6 +11,7 @@ scripts/**
 !.t3/userdata/client-settings.json
 !.t3/userdata/themes
 .t3/userdata/themes/*
+!.t3/userdata/themes/orbit.json
 !.t3/userdata/themes/sky-chat-links.json
 .pi/agent/auth.json
 .pi/agent/trust.json

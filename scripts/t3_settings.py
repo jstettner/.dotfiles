@@ -20,7 +20,7 @@ SCHEMAS = {
         "defaultAutoPull": bool,
         "idleCompaction": ("default", "onReturn", "beforeCacheExpires"),
         "sidebarAutoSettleOnMerge": bool,
-        "defaultTheme": ("sky-chat-links", ""),
+        "defaultTheme": ("orbit", "sky-chat-links", ""),
         "branchNamingMode": ("semantic", "static"),
         "branchNamePrefix": ("", "t3"),
         "sourceControlWritingStyle": {"mode": ("conventional_commits",)},

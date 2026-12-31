@@ -34,7 +34,7 @@ separately. These checks do not cover Git metadata or earlier commits.
 `scripts/t3_settings.py` to the two `.chezmoitemplates/t3-*.json` snapshots.
 The modifiers merge them into `~/.t3/userdata/` while preserving local settings.
 Provider configuration, voice devices, dictation words and app state stay local.
-Edit the shared theme in `dot_t3/private_userdata/themes/sky-chat-links.json`.
+Edit the shared themes in `dot_t3/private_userdata/themes/`. Orbit is the default.
 Quit T3 before applying changes with `chezmoi apply ~/.t3`.
 Avoid running `chezmoi add` on T3 files because it can replace the modifiers.
 

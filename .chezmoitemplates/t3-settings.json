@@ -10,7 +10,7 @@
   "defaultAutoPull": true,
   "idleCompaction": "onReturn",
   "sidebarAutoSettleOnMerge": false,
-  "defaultTheme": "sky-chat-links",
+  "defaultTheme": "orbit",
   "branchNamingMode": "semantic",
   "branchNamePrefix": "",
   "sourceControlWritingStyle": {
